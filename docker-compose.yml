@@ -1,0 +1,45 @@
+services:
+
+  backend:
+    image: garbi21/carrot-backend:1.0.2
+    container_name: carrot-backend
+    expose:
+      - "8088"
+    environment:
+      APP_HOST: carrot-backend
+      PORT_BACK: 8088
+      PORT_FRONT: 443
+      FRONT_URL: ${FRONT_URL}
+      JWT_EXPIRATION: 3153600000000
+      JWT_SECRET: ${JWT_SECRET}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+    volumes:
+      - carrot-db:/app/data
+    networks:
+      - carrot-net
+    restart: unless-stopped
+
+  frontend:
+    image: garbi21/carrot-frontend:1.0.4
+    container_name: carrot-frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_HOST: ${API_HOST}
+      API_PORT: 443
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - backend
+    networks:
+      - carrot-net
+    restart: unless-stopped
+
+volumes:
+  carrot-db:
+
+networks:
+  carrot-net:
+    driver: bridge
