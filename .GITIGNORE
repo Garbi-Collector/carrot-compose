@@ -1,0 +1,5 @@
+# Variables de entorno - NUNCA subir
+.env
+
+# Certificados SSL - NUNCA subir
+certs/
